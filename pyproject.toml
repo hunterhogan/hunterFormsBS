@@ -4,7 +4,7 @@ name = "hunterFormsBS"
 version = "0.3.1"
 description = "Universal frequency-band splitter for music source separation. The BandSplitRoformer module supports BSRoformer, MelBandRoformer, and custom overlapping or non-overlapping band configurations. Fully typed, modular, and documented, including migration help, usage, and paper references. PyTorch; CUDA-accelerated."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "CC-BY-NC-4.0"
 license-files = ["LICEN[CS]E*"]
 authors = [{ name = "Hunter Hogan", email = "HunterHogan@pm.me" }]
@@ -23,21 +23,21 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Natural Language :: English",
   "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Typing :: Typed",
 ]
 dependencies = [
   "einops>=0.8.2",
-  "hunterMakesPy",
-  "more-itertools",
+  "hunterMakesPy>=0.7.1",
+  "more-itertools>=10.6.0",
   "opt-einsum>=3.4.0",
-  "packaging",
-  "pope-pytorch",
-  "rotary-embedding-torch",
+  "packaging>=24.0",
+  "pope-pytorch>=0.1",
+  "rotary-embedding-torch>=0.8.6",
   "torch>=2.0.0",
-  "torch-einops-kit",
+  "torch-einops-kit>=0.1.8",
   "torchaudio>=2.0.0",
 ]
 
@@ -60,6 +60,9 @@ build-backend = "setuptools.build_meta"
 [tool.coverage]
 report = { exclude_lines = ["if TYPE_CHECKING:", "if __name__ == \"__main__\":"], ignore_errors = false }
 run = { branch = true, concurrency = ["multiprocessing"], data_file = "tests/coverage/.coverage", omit = ["tests/*"], parallel = true, source = ["."] }
+
+[tool.deptry.per_rule_ignores]
+DEP001 = ["sageattention"]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.isort]
