@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "hunterFormsBS"
-version = "0.3.1"
+version = "0.3.2"
 description = "Universal frequency-band splitter for music source separation. The BandSplitRoformer module supports BSRoformer, MelBandRoformer, and custom overlapping or non-overlapping band configurations. Fully typed, modular, and documented, including migration help, usage, and paper references. PyTorch; CUDA-accelerated."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -24,11 +24,11 @@ contact:
 - given-names: Hunter
   family-names: Hogan
   email: HunterHogan@pm.me
-date-released: '2026-06-10'
+date-released: '2026-12-05'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.1
-  description: The URL for hunterFormsBS 0.3.1.
+  value: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.2
+  description: The URL for hunterFormsBS 0.3.2.
 keywords:
 - artificial intelligence
 - audio source separation
@@ -37,8 +37,8 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterFormsBS.git
-repository-artifact: https://pypi.org/project/hunterformsbs/0.3.1/
-repository-code: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.1
+repository-artifact: https://pypi.org/project/hunterformsbs/0.3.2/
+repository-code: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.2
 title: hunterFormsBS
 url: https://github.com/hunterhogan/hunterFormsBS
-version: 0.3.1
+version: 0.3.2
