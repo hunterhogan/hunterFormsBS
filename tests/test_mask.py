@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from hunterFormsBS.mask import MaskEstimator, MLP
+from math import log
 from tests.dataSamples.tensors import (
 	tensorFeedForwardAlfa, tensorMaskEstimatorExpectedAlfa, tensorMaskEstimatorExpectedBeta, tensorMaskEstimatorInputAlfa,
 	tensorMaskEstimatorInputBeta)
@@ -72,6 +73,99 @@ def test_MaskEstimator(dim: int, dim_inputs: Sequence[int], depth: int, mlp_expa
 	)
 	assert torch.equal(actual, expected), (
 		f'MaskEstimator.forward returned {actual}, expected {expected} for {dim=}, {depth=}, {mlp_expansion_factor=}, {tuple(xPrepared.shape)=}.'
+	)
+
+@pytest.mark.parametrize(
+	('dim', 'dim_inputs', 'depth', 'mlp_expansion_factor', 'state_dict', 'x', 'expected'),
+	[
+		pytest.param(
+			2
+			, [1, 1, 2]
+			, 0
+			, 4
+			, {
+				'to_freqs.0.0.0.weight': torch.tensor([[3.0, 1.0], [(logarithm3 := log(3)), 0.0]]),
+				'to_freqs.0.0.0.bias': torch.tensor([1.0, logarithm3]),
+				'to_freqs.1.0.0.weight': torch.tensor([[2.0, -4.0], [0.0, logarithm3]]),
+				'to_freqs.1.0.0.bias': torch.tensor([-2.0, 0.0]),
+				'to_freqs.2.0.0.weight': torch.tensor([[1.0, 5.0], [7.0, 2.0], [0.0, logarithm3], [logarithm3, 0.0]]),
+				'to_freqs.2.0.0.bias': torch.tensor([0.0, 3.0, 0.0, 0.0]),
+			}
+			, torch.tensor([[[1.0, 2.0], [3.0, -1.0], [0.0, 1.0]], [[-1.0, 4.0], [1.0, 1.0], [2.0, -1.0]]])
+			, torch.tensor([[5.4, 2.0, 3.75, 2.5], [1.0, -3.0, -0.75, 13.5]])
+			, id='bands1_1_2-depth0'
+		),
+		pytest.param(
+			1
+			, [1, 1]
+			, 1
+			, 2
+			, {
+				'to_freqs.0.0.0.weight': torch.tensor([[logarithm3], [(logarithm2 := log(2))]]),
+				'to_freqs.0.0.0.bias': torch.tensor([0.0, 0.0]),
+				'to_freqs.0.0.2.weight': torch.tensor([[5.0, 10.0], [1.25 * logarithm3, 0.0]]),
+				'to_freqs.0.0.2.bias': torch.tensor([1.0, 0.0]),
+				'to_freqs.1.0.0.weight': torch.tensor([[logarithm2], [logarithm3]]),
+				'to_freqs.1.0.0.bias': torch.tensor([0.0, logarithm3]),
+				'to_freqs.1.0.2.weight': torch.tensor([[5.0, -10.0], [0.0, 1.25 * logarithm3]]),
+				'to_freqs.1.0.2.bias': torch.tensor([2.0, 0.0]),
+			}
+			, torch.tensor([[[1.0], [-1.0]], [[-1.0], [0.0]]])
+			, torch.tensor([[8.25, -0.5], [-2.25, -4.5]])
+			, id='bands1_1-depth1'
+		),
+	],
+)
+def test_MaskEstimatorProjection(dim: int, dim_inputs: Sequence[int], depth: int, mlp_expansion_factor: int, state_dict: dict[str, Tensor], x: Tensor, expected: Tensor) -> None:
+	maskEstimator: MaskEstimator = MaskEstimator(
+		dim=dim
+		, dim_inputs=dim_inputs
+		, depth=depth
+		, mlp_expansion_factor=mlp_expansion_factor
+	).eval()
+	maskEstimator.load_state_dict(state_dict)
+
+	torch.testing.assert_close(
+		maskEstimator(x), expected, msg=f'MaskEstimator.forward for {dim=}, {dim_inputs=}, {depth=}, {mlp_expansion_factor=}, {x=}.\n'.__add__
+	)
+
+@pytest.mark.parametrize(
+	('dim_inputs', 'x', '次Band', 'indicesBand'),
+	[
+		pytest.param([8, 12, 16], tensorMaskEstimatorInputAlfa, 0, slice(0, 8), id='bands3Alfa-band0'),
+		pytest.param([8, 12, 16], tensorMaskEstimatorInputAlfa, 1, slice(8, 20), id='bands3Alfa-band1'),
+		pytest.param([8, 12, 16], tensorMaskEstimatorInputAlfa, 2, slice(20, 36), id='bands3Alfa-band2'),
+		pytest.param([7, 9, 11, 13], tensorMaskEstimatorInputBeta, 0, slice(0, 7), id='bands4Beta-band0'),
+		pytest.param([7, 9, 11, 13], tensorMaskEstimatorInputBeta, 1, slice(7, 16), id='bands4Beta-band1'),
+		pytest.param([7, 9, 11, 13], tensorMaskEstimatorInputBeta, 2, slice(16, 27), id='bands4Beta-band2'),
+		pytest.param([7, 9, 11, 13], tensorMaskEstimatorInputBeta, 3, slice(27, 40), id='bands4Beta-band3'),
+	],
+)
+@pytest.mark.parametrize('dim', [5, 13], ids=['dim5', 'dim13'])
+@pytest.mark.parametrize('depth', [0, 2], ids=['depth0', 'depth2'])
+@pytest.mark.parametrize('mlp_expansion_factor', [2, 4], ids=['exp2', 'exp4'])
+def test_MaskEstimatorBandsIndependent(dim: int, dim_inputs: Sequence[int], depth: int, mlp_expansion_factor: int, x: Tensor, 次Band: int, indicesBand: slice) -> None:
+	with torch.random.fork_rng():
+		torch.manual_seed(89)
+		maskEstimator: MaskEstimator = MaskEstimator(
+			dim=dim
+			, dim_inputs=dim_inputs
+			, depth=depth
+			, mlp_expansion_factor=mlp_expansion_factor
+		).eval()
+
+	xPrepared: Tensor = x[..., 0:len(dim_inputs), 0:dim]
+	xBandNegated: Tensor = xPrepared.clone()
+	xBandNegated[..., 次Band, :].neg_()
+
+	changed吗: Tensor = torch.isclose(maskEstimator(xBandNegated), maskEstimator(xPrepared)).logical_not()
+	expected: Tensor = torch.zeros_like(changed吗)
+	expected[..., indicesBand] = True
+
+	torch.testing.assert_close(
+		changed吗
+		, expected
+		, msg=f'MaskEstimator.forward changed other outputs than {indicesBand} for {次Band=}, {dim=}, {depth=}, {mlp_expansion_factor=}.\n'.__add__
 	)
 
 @pytest.mark.parametrize(
