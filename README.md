@@ -194,7 +194,7 @@ comparisons with upstream repos stay easy to read.
 
 - Common name: RMSNorm
 - [BibTeX citation.](https://github.com/hunterhogan/hunterFormsBS/blob/main/citations/NEURIPS2019_1e8a1942.bib) [TeX Source with precise formulas for AI agents.](https://arxiv.org/src/1910.07467)
-- Proceedings: [proceedings.neurips.cc](https://proceedings.neurips.cc/paper_files/paper/2019/hash/1e8a19426224ca89e83cef47f1e7f53b-Paper.pdf)
+- Proceedings: [proceedings.neurips.cc](https://proceedings.neurips.cc/paper_files/paper/2019/file/1e8a19426224ca89e83cef47f1e7f53b-Paper.pdf)
 - Implementations:
   - [bzhangGo/rmsnorm](https://github.com/bzhangGo/rmsnorm)
     - [context7](https://context7.com/bzhangGo/rmsnorm)
@@ -253,7 +253,7 @@ comparisons with upstream repos stay easy to read.
 ### Einops: Clear and Reliable Tensor Manipulations with Einstein-like Notation
 
 - [BibTeX citation.](https://github.com/hunterhogan/hunterFormsBS/blob/main/citations/rogozhnikov2022einops.bib)
-- Proceedings: [ICLR 2022 Conference](https://openreview.net/pdf?id=oapKSVM2bcj)
+- Proceedings: [ICLR 2022 Conference](https://openreview.net/forum?id=oapKSVM2bcj)
 - Implementations:
   - [arogozhnikov/einops](https://github.com/arogozhnikov/einops)
     - [Official documentation](https://einops.rocks/)
