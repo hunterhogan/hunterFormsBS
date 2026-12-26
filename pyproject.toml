@@ -36,9 +36,9 @@ dependencies = [
   "packaging>=24.0",
   "pope-pytorch>=0.1",
   "rotary-embedding-torch>=0.8.6",
-  "torch>=2.0.0",
+  "torch>=2.16.0",
   "torch-einops-kit>=0.1.8",
-  "torchaudio>=2.0.0",
+  "torchaudio>=2.11.1",
 ]
 
 [project.urls]
