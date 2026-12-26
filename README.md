@@ -3,6 +3,13 @@
 
 A flexible frequency-band splitter for music source separation, organized around a single separator family that can express BS-style, mel-style, and custom layouts.
 
+<!-- === DO_NOT_EDIT: path-sync badges === -->
+[![PyPI version](https://img.shields.io/pypi/v/hunterFormsBS)](https://pypi.org/project/hunterFormsBS/)
+[![Python requirement](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterhogan%2FhunterFormsBS%2Fmain%2Fpyproject.toml&logo=python)](https://github.com/hunterhogan/hunterFormsBS/blob/main/pyproject.toml)
+[![PyPI development status](https://img.shields.io/pypi/status/hunterFormsBS)](https://pypi.org/project/hunterFormsBS/)
+[![PyPI typing classification](https://img.shields.io/pypi/types/hunterFormsBS)](https://pypi.org/project/hunterFormsBS/)
+<!-- === OK_EDIT: path-sync badges === -->
+
 Instead of treating BS-style and mel-band layouts as separate Python entry points, this package treats them as different band-layout configurations of one core design centered on `BandSplitRotator`.
 
 [![pip install hunterFormsBS](https://img.shields.io/badge/pip_install-hunterFormsBS-gray.svg?labelColor=blue)](https://pypi.org/project/hunterFormsBS/)
