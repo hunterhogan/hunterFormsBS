@@ -61,7 +61,7 @@ class BandSplitRotator(Module):
 	representation, groups frequency bins into band token `Tensor` `x`, applies repeated time-axis
 	and frequency-axis transformer blocks, predicts one complex mask for each configured stem, and
 	returns reconstructed stem waveform `Tensor` `recon_audio` or training loss through
-	`hunterFormsBS.bandSplit.lossComputation` [1]. The band front end can use one non-overlapping
+	`hunterFormsBS.loss.lossComputation` [1]. The band front end can use one non-overlapping
 	BS-style partition or one overlapped mel-band layout built with
 	`torchaudio.functional.melscale_fbanks` [2].
 
@@ -157,7 +157,7 @@ class BandSplitRotator(Module):
 		`ff_dropout`, `sage_attention`, and `scale`.
 	stem selection : behavior
 		`forward` accepts `active_stem_ids`. The selected mask-estimator head index list becomes the
-		`stem_ids` value passed to `hunterFormsBS.bandSplit.lossComputation` [1], so an external
+		`stem_ids` value passed to `hunterFormsBS.loss.lossComputation` [1], so an external
 		training loop can request the configured target stem index list [1].
 	checkpointing : behavior
 		`use_torch_checkpoint` applies activation checkpointing to `self.band_split`, the time
@@ -167,7 +167,7 @@ class BandSplitRotator(Module):
 
 	References
 	----------
-	[1] `hunterFormsBS.bandSplit.lossComputation`
+	[1] `hunterFormsBS.loss.lossComputation`
 
 	[2] torchaudio.functional.melscale_fbanks - torchaudio
 		https://docs.pytorch.org/audio/stable/generated/torchaudio.functional.melscale_fbanks.html
@@ -346,7 +346,7 @@ class BandSplitRotator(Module):
 			waveform-domain loss.
 		multi_stft_resolutions_window_sizes : tuple[int, ...] = (4096, 2048, 1024, 512, 256)
 			Window-size sequence used by the internal multi-resolution STFT loss.
-		multi_stft_window_fn : Callable[..., Tensor] = halfsineTensor
+		multi_stft_window_fn : Callable[..., Tensor] = hann_window
 			Window constructor used by the internal multi-resolution STFT loss.
 		norm_output : bool | None = None
 			Output-normalization toggle inside each downstream transformer block. `None` is a
@@ -386,7 +386,7 @@ class BandSplitRotator(Module):
 			Normalization flag for the forward and inverse STFT.
 		stft_win_length : int = 1024
 			Length of the windowing function for the forward and inverse STFT.
-		stft_window_fn : Callable[..., Tensor] = halfsineTensor
+		stft_window_fn : Callable[..., Tensor] = hann_window
 			Callable Python function to construct the windowing function used by the forward and
 			inverse STFT.
 		time_transformer_depth : int = 2
@@ -590,13 +590,13 @@ class BandSplitRotator(Module):
 		hierarchical time-axis and frequency-axis attention core used by BS-RoFormer [1] and Mel-Band
 		RoFormer [2], estimates one complex mask `Tensor` `masks` for each configured stem, and
 		reconstructs stem waveform `Tensor` `recon_audio` with the inverse STFT. When `target` exists,
-		`forward` instead returns loss from `hunterFormsBS.bandSplit.lossComputation` [5].
+		`forward` instead returns loss from `hunterFormsBS.loss.lossComputation` [5].
 
 		The downstream attention stack uses RoPE [3] or PoPE [4] according to `__init__`. When
 		`sage_attention` was enabled at construction time, downstream `Attend` blocks request
 		`sageattention.sageattn` from `SageAttention` [6][7]. `active_stem_ids` lets one external
 		training loop keep one multi-stem model while selecting the supervised stem index list passed
-		to `hunterFormsBS.bandSplit.lossComputation` [5][8], and `self.use_torch_checkpoint` can trade
+		to `hunterFormsBS.loss.lossComputation` [5][8], and `self.use_torch_checkpoint` can trade
 		compute for activation memory with activation checkpointing [9].
 
 		Parameters
@@ -608,7 +608,7 @@ class BandSplitRotator(Module):
 		target : Tensor | None = None
 			Reference stem waveform `Tensor` `target` used only for loss computation. When `target` is
 			`None`, `forward` returns reconstructed stem waveform `Tensor` `recon_audio`. When
-			`target` exists, `forward` returns the loss from `hunterFormsBS.bandSplit.lossComputation`
+			`target` exists, `forward` returns the loss from `hunterFormsBS.loss.lossComputation`
 			[5].
 		active_stem_ids : list[int] | None = None
 			Optional stem index list selecting which mask-estimator heads contribute to complex mask
@@ -629,7 +629,7 @@ class BandSplitRotator(Module):
 		loss_with_breakdown : tuple[Tensor, tuple[Tensor, Tensor]]
 			Returned when `target` exists and `return_loss_breakdown` is `True`. The outer `Tensor` is
 			the total loss. The inner pair contains the waveform L1 term and the unweighted
-			multi-resolution STFT loss term from `hunterFormsBS.bandSplit.lossComputation` [5].
+			multi-resolution STFT loss term from `hunterFormsBS.loss.lossComputation` [5].
 
 		Execution stages
 		----------------
@@ -668,7 +668,7 @@ class BandSplitRotator(Module):
 			`active_stem_ids` exists so one external training loop can keep one multi-stem model while
 			still computing loss only for the configured target stem index list [8]. `forward`
 			preserves the selected `stem_ids` list and passes `stem_ids` to
-			`hunterFormsBS.bandSplit.lossComputation` [5].
+			`hunterFormsBS.loss.lossComputation` [5].
 
 		Device fallback
 		---------------
@@ -687,7 +687,7 @@ class BandSplitRotator(Module):
 		[4] Gopalakrishnan, A., Csordás, R., Schmidhuber, J., & Mozer, M. C. (2025). Decoupling
 			the "What" and "Where" With Polar Coordinate Positional Embeddings.
 			https://arxiv.org/abs/2509.10534
-		[5] `hunterFormsBS.bandSplit.lossComputation`
+		[5] `hunterFormsBS.loss.lossComputation`
 
 		[6] thu-ml/SageAttention
 			https://github.com/thu-ml/SageAttention

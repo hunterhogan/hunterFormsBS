@@ -187,7 +187,7 @@ class ParametersMaskEstimator(TypedDict):
 
 	References
 	----------
-	[1] `hunterFormsBS.bandSplit.MaskEstimator`
+	[1] `hunterFormsBS.mask.MaskEstimator`
 
 	[2] `hunterFormsBS.hyperACE.SegmModel.__init__`
 
