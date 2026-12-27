@@ -15,25 +15,25 @@ abstract: 'BS-RoFormer and Mel-Band RoFormer are leading transformer architectur
   of the upstream BSRoformer and MelBandRoformer classes so that existing training
   pipelines require minimal modification.'
 authors:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: 8692c52a600e0770510c0f57e18dd4fc60e4a96c
 contact:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 date-released: '2026-12-05'
 identifiers:
-- type: url
-  value: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.2
-  description: The URL for hunterFormsBS 0.3.2.
+  - type: url
+    value: https://github.com/hunterhogan/hunterFormsBS/releases/tag/0.3.2
+    description: The URL for hunterFormsBS 0.3.2.
 keywords:
-- artificial intelligence
-- audio source separation
-- machine learning
-- music source separation
+  - artificial intelligence
+  - audio source separation
+  - machine learning
+  - music source separation
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterFormsBS.git
